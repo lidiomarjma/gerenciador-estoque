@@ -1,0 +1,11 @@
+# Pastas de Compilação do Maven
+target/
+*.class
+
+# Caches e arquivos do Neovim / JDTLS / Eclipse
+.settings/
+.project
+.classpath
+.factorypath
+.gradle/
+.lazy.lua

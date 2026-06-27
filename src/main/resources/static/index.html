@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Estoque Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #333;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #3498db;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .badge-ok {
+      background-color: #2ecc71;
+      color: white;
+    }
+
+    .badge-low {
+      background-color: #e74c3c;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>📦 Gerenciador de Estoque Profissional</h1>
+    <p>Dados carregados em tempo real da API Java Spring Boot.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Produto</th>
+          <th>Preço</th>
+          <th>Quantidade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-produtos">
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Função que conecta o Front-end ao Back-end
+    async function carregarEstoque() {
+      try {
+        // Busca o JSON que você viu no navegador
+        const resposta = await fetch('http://localhost:8080/api/produtos');
+        const produtos = await resposta.json();
+
+        const tabela = document.getElementById('tabela-produtos');
+        tabela.innerHTML = ''; // Limpa a tabela antes de renderizar
+
+        produtos.forEach(prod => {
+          // Define um badge colorido dependendo da quantidade em estoque
+          const statusClass = prod.quantidade > 15 ? 'badge-ok' : 'badge-low';
+          const statusTexto = prod.quantidade > 15 ? 'Estável' : 'Alerta Mínimo';
+
+          const linha = `
+                    <tr>
+                        <td>${prod.id}</td>
+                        <td><strong>${prod.nome}</strong></td>
+                        <td>R$ ${prod.preco.toFixed(2)}</td>
+                        <td>${prod.quantidade} un</td>
+                        <td><span class="badge ${statusClass}">${statusTexto}</span></td>
+                    </tr>
+                `;
+          tabela.innerHTML += linha;
+        });
+      } catch (erro) {
+        console.error("Erro ao conectar na API:", erro);
+      }
+    }
+
+    // Executa a função assim que a página é carregada
+    carregarEstoque();
+  </script>
+</body>
+
+</html>
